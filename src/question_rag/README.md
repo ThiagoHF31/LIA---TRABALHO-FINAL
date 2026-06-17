@@ -17,17 +17,18 @@
 Pergunta do usuário
        │
        ▼
-RePhraseQueryRetriever
-  └─ Groq llama-3.1-8b reescreve em palavras-chave técnicas
+refinar_pergunta()  [Ollama gemma4 local — opcional]
+  └─ Reformula em português formal usando termos técnicos do setor elétrico
+  └─ Se Ollama estiver offline, devolve a pergunta original sem custo extra
        │
        ▼
 E5Embeddings.embed_query()
   └─ Adiciona "query: " antes da pergunta
-  └─ Gera vetor de 384 dimensões
+  └─ Gera vetor de 384 dimensões em CUDA / MPS (Apple Silicon) / CPU
        │
        ▼
 ChromaDB similarity search
-  └─ Distância cosine — top-5 chunks com score ≥ 0.4
+  └─ Distância cosine — top-5 chunks com score ≥ 0.65
        │
        ▼
 formatar_contexto()
@@ -55,16 +56,21 @@ O modelo `intfloat/multilingual-e5-small` foi treinado com **instruction tuning*
 
 Sem essa distinção, o retrieval retorna resultados incorretos — o modelo vê query e documentos como objetos da mesma natureza, quando na verdade são assimétricos por design.
 
-### `RePhraseQueryRetriever`
+### Refinamento via Ollama local (gemma4)
 
-Antes de buscar no banco vetorial, a pergunta passa pelo LLM que a converte em palavras-chave técnicas. Exemplo:
+Antes de buscar no banco vetorial, a pergunta passa por um LLM local (Ollama
+`gemma4:latest`) que reformula a frase em português formal mantendo a intenção
+original. Diferente do antigo `RePhraseQueryRetriever` (que extraía keywords e
+degradava o retrieval), este refinamento mantém a frase em linguagem natural —
+que é o que o `e5-small` com prefixo `"query: "` espera.
 
 ```
-Entrada : "O que é necessário para se cadastrar como agente na CCEE?"
-Saída LLM: "cadastro agentes CCEE requisitos documentação processo"
+Entrada  : "como me cadastro como agente na ccee?"
+Saída    : "Quais são os requisitos para cadastro de agente junto à CCEE?"
 ```
 
-A query otimizada tem maior overlap semântico com os chunks indexados (que são trechos técnicos de regulações), melhorando significativamente o recall.
+Custos: ~50–150ms localmente no Mac M-series via Metal. Sem chamadas à Groq
+nesta etapa — economiza quota e não conta para o rate-limit.
 
 ---
 

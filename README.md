@@ -53,8 +53,31 @@ Projeto NLP/
 Python 3.13 (recomendado)
 ```
 
-### GPU (recomendado para indexação)
-A etapa de indexação usa o modelo de embedding `intfloat/multilingual-e5-small`. Com GPU CUDA o processo é ~10x mais rápido. Sem GPU, roda na CPU (mais lento, mas funcional).
+### Aceleração de hardware
+
+A etapa de indexação e a busca usam o modelo `intfloat/multilingual-e5-small`.
+O código detecta automaticamente o melhor dispositivo:
+
+| Hardware            | Backend usado | Observação                                  |
+|---------------------|---------------|---------------------------------------------|
+| NVIDIA              | CUDA          | ~10x mais rápido que CPU                    |
+| Apple Silicon (M1+) | MPS (Metal)   | ~3–5x mais rápido que CPU no Mac           |
+| Outros              | CPU           | Funcional, porém lento na primeira execução |
+
+### Ollama local (opcional, recomendado)
+
+O refinamento de pergunta usa **Ollama gemma4** local em vez de queimar quota
+do Groq. Para habilitar:
+
+```bash
+# macOS / Linux
+brew install ollama          # ou veja https://ollama.com/download
+ollama serve                 # roda no background
+ollama pull gemma4:latest    # ~9.6 GB
+```
+
+Se o Ollama estiver offline, o sistema cai automaticamente para a pergunta
+original (sem custo, sem erro).
 
 ### Dependências de sistema (para PDFs escaneados)
 
@@ -169,8 +192,16 @@ py -3.13 src/chunk_embedding/aplicacao_ocr.py
 
 ### Passo 4 — Chat RAG
 
+Duas formas de uso:
+
+**Terminal (CLI):**
 ```bash
-py -3.13 src/question_rag/chat_rag.py
+python src/question_rag/chat_rag.py
+```
+
+**Web (Streamlit — recomendado):**
+```bash
+streamlit run frontend/app.py
 ```
 
 **O que acontece:**

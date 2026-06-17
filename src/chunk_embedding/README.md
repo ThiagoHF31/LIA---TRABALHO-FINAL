@@ -19,7 +19,7 @@ data/processed/extracted_json/*.json
          │
          ▼
   2. RecursiveCharacterTextSplitter
-     chunk_size=500 tokens | overlap=50 tokens
+     chunk_size=450 tokens | overlap=45 tokens
          │
          ▼
   3. Prefixo "passage: " + HuggingFaceEmbeddings
@@ -68,7 +68,7 @@ O ChromaDB cria collections com distância **L2 (euclidiana)** por padrão. Para
 - **L2**: `score = 1 - distance / 2` (errado para threshold de similaridade)
 - **Cosine**: `score = 1 - distance = cosine_similarity` ✅
 
-Usando cosine explicitamente, `score_threshold=0.4` significa exatamente "cosine similarity ≥ 0.4".
+Usando cosine explicitamente, `score_threshold=0.65` significa exatamente "cosine similarity ≥ 0.65" (valor usado em `fazer_melhorar_perguntas.py`).
 
 ### Deduplicação por MD5
 

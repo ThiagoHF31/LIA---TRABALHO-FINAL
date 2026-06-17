@@ -1,7 +1,36 @@
+# Ambiente / segredos
 .env
+.env.local
+
+# Python
 __pycache__/
 *.pyc
 *.pyo
+*.egg-info/
+venv/
+.venv/
+
+# macOS
+.DS_Store
+**/.DS_Store
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# Dados (gerados / pesados)
 data/vector_store/
+data/vector_store.zip
 data/pdfs/
 data/raw/
+data/processed/
+data/pdfs_manifesto.csv
+
+# Logs
+logs/*
+!logs/.gitkeep
+*.log
+
+# Notebooks checkpoints
+.ipynb_checkpoints/
